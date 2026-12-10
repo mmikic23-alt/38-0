@@ -49,8 +49,6 @@ export default function Home() {
   const [roundIndex, setRoundIndex] = useState(0);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [spinning, setSpinning] = useState(false);
-  const [pendingPlayer, setPendingPlayer] = useState<Player | null>(null);
-  const [pendingPosition, setPendingPosition] = useState<Position | null>(null);
   const [blindMode, setBlindMode] = useState(false);
   const [lifelines, setLifelines] = useState({ team: 1, era: 1 });
   const [reelClub, setReelClub] = useState<Club>(CLUBS[0]);
@@ -171,8 +169,6 @@ export default function Home() {
       const finalCombo = combos[Math.floor(Math.random() * combos.length)];
 
       clearSpinTimers();
-      setPendingPlayer(null);
-      setPendingPosition(null);
       setSlot(null);
       setSlotWarning(null);
       setDraftError(null);
@@ -245,8 +241,6 @@ export default function Home() {
     setRoster({});
     setRoundIndex(0);
     setSlot(null);
-    setPendingPlayer(null);
-    setPendingPosition(null);
     setBlindMode(false);
     setLifelines({ team: 1, era: 1 });
     setDraftError(null);
@@ -261,96 +255,60 @@ export default function Home() {
     }
   }, [beginSpin, clearSpinTimers, notify]);
 
-  const handleSelect = useCallback(
-    (player: Player) => {
-      const assignablePositions = getAssignablePositions(player, openPositions);
-      setPendingPlayer(player);
-      setPendingPosition(
-        assignablePositions.length === 1 ? assignablePositions[0] : null,
-      );
-    },
-    [openPositions],
-  );
+  const handleDraft = useCallback(
+    (player: Player, position: Position) => {
+      if (!slot) return;
 
-  const handleAssignPosition = useCallback(
-    (nextPosition: Position) => {
-      if (!pendingPlayer || !openPositions.includes(nextPosition)) return;
       if (
-        !getAssignablePositions(pendingPlayer, openPositions).includes(
-          nextPosition,
-        )
+        !openPositions.includes(position) ||
+        !getAssignablePositions(player, openPositions).includes(position)
       ) {
-        return;
-      }
-      setPendingPosition(nextPosition);
-    },
-    [openPositions, pendingPlayer],
-  );
-
-  const handleConfirm = useCallback(() => {
-    if (!pendingPlayer || !slot || !pendingPosition) return;
-
-    if (
-      !openPositions.includes(pendingPosition) ||
-      !getAssignablePositions(pendingPlayer, openPositions).includes(
-        pendingPosition,
-      )
-    ) {
-      notify("That position is no longer available for this player.");
-      return;
-    }
-
-    const newRoster: PartialRoster = {
-      ...roster,
-      [pendingPosition]: pendingPlayer,
-    };
-
-    setRoster(newRoster);
-    setPendingPlayer(null);
-    setPendingPosition(null);
-    setSlot(null);
-    setSlotWarning(null);
-
-    const nextIndex = roundIndex + 1;
-
-    if (nextIndex >= POSITIONS.length) {
-      if (!isCompleteRoster(newRoster)) {
-        notify("The lineup is incomplete. Start a new run.");
+        notify("That position is no longer available for this player.");
         return;
       }
 
-      setPhase("simulating");
-      setResult(null);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const newRoster: PartialRoster = {
+        ...roster,
+        [position]: player,
+      };
 
-      if (simTimeoutRef.current) {
-        window.clearTimeout(simTimeoutRef.current);
-      }
+      setRoster(newRoster);
+      setSlot(null);
+      setSlotWarning(null);
 
-      simTimeoutRef.current = window.setTimeout(() => {
-        const seasonResult = simulateSeason(newRoster);
-        setResult(seasonResult);
-        setPhase("result");
+      const nextIndex = roundIndex + 1;
+
+      if (nextIndex >= POSITIONS.length) {
+        if (!isCompleteRoster(newRoster)) {
+          notify("The lineup is incomplete. Start a new run.");
+          return;
+        }
+
+        setPhase("simulating");
+        setResult(null);
         window.scrollTo({ top: 0, behavior: "smooth" });
-      }, 3050);
-      return;
-    }
 
-    setRoundIndex(nextIndex);
-    const started = beginSpin(newRoster);
-    if (!started) {
-      notify("No eligible prospects found for the next round. Start a new run.");
-    }
-  }, [
-    beginSpin,
-    notify,
-    openPositions,
-    pendingPlayer,
-    pendingPosition,
-    roster,
-    roundIndex,
-    slot,
-  ]);
+        if (simTimeoutRef.current) {
+          window.clearTimeout(simTimeoutRef.current);
+        }
+
+        simTimeoutRef.current = window.setTimeout(() => {
+          const seasonResult = simulateSeason(newRoster);
+          setResult(seasonResult);
+          setPhase("result");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }, 3050);
+        return;
+      }
+
+      setRoundIndex(nextIndex);
+      const started = beginSpin(newRoster);
+      if (!started) {
+        notify("No eligible prospects found for the next round. Start a new run.");
+      }
+    },
+    [beginSpin, notify, openPositions, roster, roundIndex, slot],
+  );
 
   const handleRespin = useCallback(
     (kind: "team" | "era") => {
@@ -413,14 +371,10 @@ export default function Home() {
         reelEra={reelEra}
         lifelines={lifelines}
         blindMode={blindMode}
-        pendingPlayer={pendingPlayer}
-        pendingPosition={pendingPosition}
         eligible={eligible}
         draftError={draftError}
         slotWarning={slotWarning}
-        onSelect={handleSelect}
-        onAssignPosition={handleAssignPosition}
-        onConfirm={handleConfirm}
+        onDraft={handleDraft}
         onToggleBlind={() => setBlindMode((current) => !current)}
         onRespin={handleRespin}
         onNewRun={startNewRun}
