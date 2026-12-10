@@ -1,0 +1,215 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(255, 107, 44, 0.13), transparent 34rem),
+    #05080b;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: #ff6b2c;
+  color: #05080b;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080d12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #243643;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #385164;
+}
+
+.arena-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 88%);
+}
+
+.arena-vignette {
+  box-shadow: inset 0 0 180px 60px rgba(0, 0, 0, 0.85);
+}
+
+.court-sheen {
+  background:
+    radial-gradient(ellipse at center, rgba(255, 107, 44, 0.09), transparent 58%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 0,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 90px
+    );
+}
+
+.court-arc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38rem;
+  height: 38rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.court-arc-inner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14rem;
+  height: 14rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.court-key {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 11rem;
+  height: 11rem;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(17, 27, 36, 0.94), rgba(8, 13, 18, 0.96));
+  border: 1px solid rgba(135, 166, 186, 0.14);
+}
+
+.panel-soft {
+  background: rgba(13, 21, 28, 0.7);
+  border: 1px solid rgba(135, 166, 186, 0.11);
+  backdrop-filter: blur(16px);
+}
+
+.panel-highlight {
+  background: linear-gradient(135deg, rgba(255, 107, 44, 0.15), rgba(13, 21, 28, 0.9) 45%);
+  border: 1px solid rgba(255, 107, 44, 0.34);
+}
+
+.glow-orange {
+  box-shadow:
+    0 0 0 1px rgba(255, 107, 44, 0.18),
+    0 18px 70px rgba(255, 107, 44, 0.13);
+}
+
+.glow-lime {
+  box-shadow:
+    0 0 0 1px rgba(200, 255, 77, 0.18),
+    0 18px 70px rgba(200, 255, 77, 0.1);
+}
+
+.text-glow {
+  text-shadow: 0 0 34px rgba(255, 107, 44, 0.45);
+}
+
+.text-glow-lime {
+  text-shadow: 0 0 34px rgba(200, 255, 77, 0.36);
+}
+
+.diagonal-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.04) 0,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+}
+
+.scoreboard-dot {
+  box-shadow: 0 0 12px currentColor;
+}
+
+.option-row {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.option-row:hover {
+  transform: translateX(3px);
+}
+
+.reel-blur {
+  filter: blur(0.45px);
+  animation: flicker 0.11s linear infinite;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.text-outline {
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.15);
+  color: transparent;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (max-width: 640px) {
+  .court-arc {
+    width: 24rem;
+    height: 24rem;
+  }
+
+  .court-arc-inner {
+    width: 9rem;
+    height: 9rem;
+  }
+
+  .court-key {
+    width: 8rem;
+    height: 8rem;
+  }
+}
